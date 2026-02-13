@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Siempre Nosotros</title>
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: radial-gradient(circle at bottom, #0b102a, #000);
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: white;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* CONTENIDO */
+#content {
+  position: absolute;
+  bottom: 80px;
+  width: 100%;
+  padding: 0 24px;
+  box-sizing: border-box;
+  text-align: center;
+  z-index: 10;
+}
+
+.line {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  opacity: 0;
+  animation: fadeUp 1.6s forwards;
+}
+
+.line:nth-child(1) { animation-delay: 0.5s; }
+.line:nth-child(2) { animation-delay: 1.4s; }
+.line:nth-child(3) { animation-delay: 2.3s; }
+.line:nth-child(4) { animation-delay: 3.2s; }
+.line:nth-child(5) { animation-delay: 4.1s; }
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* CONTADOR */
+#counterBox {
+  margin-top: 22px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.06);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 25px rgba(255,255,255,0.08);
+}
+
+#counterMain {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+#counterSub {
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* HINT */
+#hint {
+  position: absolute;
+  top: 16px;
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  opacity: 0.35;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<div id="hint">toca la pantalla</div>
+
+<div id="content">
+  <div class="line">No fue magia.</div>
+  <div class="line">Fue el tiempo aprendiendo a quererte.</div>
+  <div class="line">Fueron días que no se rindieron,</div>
+  <div class="line">noches que eligieron quedarse,</div>
+  <div class="line">y este amor que nunca aprendió a irse por que cada dia es mejor a tu lado y soy el mas afortunado de tenerte, me encantas y te amo de aquí a la luna con pasos de....</div>
+
+  <div id="counterBox">
+    <div id="counterMain"></div>
+    <div id="counterSub">desde que empezó todo</div>
+  </div>
+</div>
+
+<audio id="music" loop>
+  <source src="https://drive.google.com/uc?export=download&id=1H2hXjtnoapDC6HUtZXlT4sIhNvtcSIqr" type="audio/mpeg">
+</audio>
+
+<script>
+// ======================
+// ✏️ CONFIGURACIÓN
+// ======================
+const START_DATE = "2025-04-25T00:00:00";
+// ======================
+
+// ===== CANVAS =====
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+}
+resize();
+addEventListener("resize", resize);
+
+// ===== ESTRELLAS =====
+const stars = Array.from({length: 200}, () => ({
+  x: Math.random()*canvas.width,
+  y: Math.random()*canvas.height,
+  r: Math.random()*1.4,
+  s: Math.random()*0.4 + 0.1
+}));
+
+// ===== FUGACES =====
+const meteors = [];
+
+function drawStars() {
+  stars.forEach(s => {
+    s.y += s.s;
+    if (s.y > canvas.height) s.y = 0;
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fill();
+  });
+}
+
+function drawMeteors() {
+  if (Math.random() < 0.012) {
+    meteors.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height*0.4,
+      vx: 10,
+      vy: 6,
+      life: 0
+    });
+  }
+
+  meteors.forEach((m,i) => {
+    m.x += m.vx;
+    m.y += m.vy;
+    m.life++;
+    ctx.strokeStyle = "rgba(255,255,255,0.9)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(m.x, m.y);
+    ctx.lineTo(m.x - m.vx*3, m.y - m.vy*3);
+    ctx.stroke();
+    if (m.life > 30) meteors.splice(i,1);
+  });
+}
+
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  drawStars();
+  drawMeteors();
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ===== CONTADOR INCREÍBLE =====
+const startDate = new Date(START_DATE);
+
+function updateCounter() {
+  const now = new Date();
+  let diff = now - startDate;
+
+  const days = Math.floor(diff / 86400000);
+  diff %= 86400000;
+  const hours = Math.floor(diff / 3600000);
+  diff %= 3600000;
+  const minutes = Math.floor(diff / 60000);
+  const seconds = Math.floor((diff % 60000) / 1000);
+
+  document.getElementById("counterMain").innerText =
+    `${days} días ${hours} h ${minutes} min ${seconds} s`;
+}
+setInterval(updateCounter, 1000);
+updateCounter();
+
+// ===== MUSICA =====
+const music = document.getElementById("music");
+let started = false;
+
+document.body.addEventListener("touchstart", () => {
+  if (started) return;
+  started = true;
+  music.volume = 0;
+  music.play().catch(()=>{});
+  let v = 0;
+  const fade = setInterval(() => {
+    v += 0.03;
+    music.volume = Math.min(v, 1);
+    if (v >= 1) clearInterval(fade);
+  }, 120);
+  document.getElementById("hint").style.display = "none";
+}, { once:true });
+</script>
+
+</body>
+</html>
